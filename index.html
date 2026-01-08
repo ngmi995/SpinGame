@@ -1,0 +1,170 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Spin & Speak</title>
+
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+        background: linear-gradient(135deg, #f5f7fa, #e4ecf7);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-family: "Segoe UI", sans-serif;
+    }
+
+    h1 {
+        margin-bottom: 6px;
+        font-size: 34px;
+        color: #333;
+    }
+
+    p {
+        margin-top: 0;
+        margin-bottom: 18px;
+        color: #555;
+        font-size: 15px;
+    }
+
+    .wheel-container {
+        position: relative;
+    }
+
+    canvas {
+        background: white;
+        border-radius: 50%;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        width: 420px;
+        height: 420px;
+    }
+
+    .pointer {
+        position: absolute;
+        top: -18px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 0;
+        border-left: 18px solid transparent;
+        border-right: 18px solid transparent;
+        border-bottom: 32px solid #333;
+    }
+
+    button {
+        margin-top: 25px;
+        padding: 14px 36px;
+        font-size: 18px;
+        border: none;
+        border-radius: 40px;
+        background: #6c63ff;
+        color: white;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(108,99,255,0.35);
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Spin & Speak</h1>
+<p>Spin the wheel and make a sentence 🎤</p>
+
+<div class="wheel-container">
+    <div class="pointer"></div>
+    <canvas id="wheel"></canvas>
+</div>
+
+<button onclick="spin()">SPIN</button>
+
+<script>
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+
+// 👇 Retina fix
+const size = 420;
+const dpr = window.devicePixelRatio || 1;
+canvas.width = size * dpr;
+canvas.height = size * dpr;
+canvas.style.width = size + "px";
+canvas.style.height = size + "px";
+ctx.scale(dpr, dpr);
+
+const sections = [
+    "Simple Present • eat",
+    "Simple Past • go",
+    "Simple Future • study",
+    "Present Progressive • work",
+    "Past Progressive • watch",
+    "Simple Present • play",
+    "Simple Past • read",
+    "Simple Future • travel",
+    "Present Progressive • cook",
+    "Past Progressive • sleep",
+    "Simple Present • like",
+    "Simple Past • buy",
+    "Simple Future • meet",
+    "Present Progressive • clean"
+];
+
+const colors = [
+    "#ffd6e0","#ffe5b4","#e8f7d8","#d0f0fd",
+    "#dcd6ff","#f7d9ff","#ffefc1","#c1f0e3",
+    "#fde2e2","#e2f0cb","#e0fbfc","#ede7f6",
+    "#fff1c1","#d7f9f1"
+];
+
+let rotation = 0;
+const arc = (2 * Math.PI) / sections.length;
+
+function drawWheel() {
+    ctx.clearRect(0, 0, size, size);
+
+    for (let i = 0; i < sections.length; i++) {
+        const startAngle = rotation + i * arc;
+        const endAngle = startAngle + arc;
+
+        ctx.beginPath();
+        ctx.moveTo(size/2, size/2);
+        ctx.arc(size/2, size/2, size/2, startAngle, endAngle);
+        ctx.fillStyle = colors[i];
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(size/2, size/2);
+        ctx.rotate(startAngle + arc / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#222";
+        ctx.font = "16px Segoe UI";
+        ctx.fillText(sections[i], size/2 - 20, 6);
+        ctx.restore();
+    }
+}
+
+function spin() {
+    let spinTime = 0;
+    const spinDuration = 2600;
+    const startSpeed = Math.random() * 0.4 + 0.45;
+
+    function animate() {
+        spinTime += 16;
+        const progress = spinTime / spinDuration;
+        const easeOut = 1 - Math.pow(progress, 3);
+
+        rotation += startSpeed * easeOut;
+        drawWheel();
+
+        if (spinTime < spinDuration) {
+            requestAnimationFrame(animate);
+        }
+    }
+    animate();
+}
+
+drawWheel();
+</script>
+
+</body>
+</html>
